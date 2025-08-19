@@ -2,6 +2,11 @@ const express = require("express");
 const dotenv = require("dotenv");
 const { createClient } = require ("@supabase/supabase-js");
 const authRoutes = require("./routes/auth");
+const settingsRoutes = require("./routes/settings");
+const appointmentsRoutes = require("./routes/appointments");
+const profilesRoutes = require("./routes/profiles");
+const servicesRoutes = require("./routes/services");
+const contactRoutes = require("./routes/contact");
 
 const cors = require("cors");
 
@@ -11,7 +16,7 @@ const app = express()
 app.use(express.json());
 
 app.use(cors({
-    origin: ["http://localhost:5173"],
+    origin: ["http://localhost:5173","http://localhost:4173"],
     credentials: true
 }));
 
@@ -23,6 +28,11 @@ app.use((req, res, next) => {
 })
 
 app.use("/auth", authRoutes)
+app.use("", settingsRoutes)
+app.use("", appointmentsRoutes)
+app.use("/profile", profilesRoutes)
+app.use("/", servicesRoutes)
+app.use("/contact", contactRoutes)
 
 const PORT = 3030
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))
