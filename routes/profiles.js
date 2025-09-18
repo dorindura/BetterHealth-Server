@@ -1,24 +1,62 @@
-require("dotenv").config();
+
 const express = require("express");
 const router = express.Router();
 
-//Retrieves all the necessary information about the doctor when the profile is clicked
+
+//########### DOCTOR PROFILE #################
 router.post("/doctor-profile", async (req, res) => {
+    try {
+        const {doctor_id} = req.body;
 
-    const { doctor_id } = req.body;
+        const {data, error} = await req.supabase
+            .from("portal_doctors")
+            .select(
+                `
+      doctor_id,
+      academic_title,
+      rating_value,
+      rating_votes,
+      specialization,
+      career_start_date,
+      user:portal_creds(first_name, last_name)
+    `
+            )
+            .eq("doctor_id", doctor_id)
+            .single();
+        if (error) {
+            return res.status(400).json({error: error.message});
+        }
 
-    const { data, error } = await req.supabase
-        .from("portal_doctors")
-        .select(`
-    *,
-    user:portal_creds(*)
-  `)
-        .eq("doctor_id", doctor_id)
-        .single();
+        res.status(200).json({data});
+    } catch (err) {
 
-    if (error) return res.status(500).json({ error: error.message });
-
-    res.status(200).json({ data, error: null });
+        console.error("Unexpected error:", err);
+        return res.status(500).json({error: "Internal Server Error"});
+    }
 });
+
+
+//########### PATIENT PROFILE #################
+
+router.post("/patient-profile", async (req, res) => {
+    try {
+        const {patient_id} = req.body;
+
+
+        const {data, error} = await req.supabase
+            .from("portal_patients")
+            .select(`patient_id,
+            user:portal_creds(first_name,last_name,gender,birth_date)`)
+            .eq("patient_id", patient_id)
+            .single()
+
+        if (error) return res.status(400).json({error: error.message});
+
+        res.status(200).json({data})
+    } catch (err) {
+        console.error("Unexpected error:", err);
+        return res.status(500).json({error: "Internal Server Error"});
+    }
+})
 
 module.exports = router;

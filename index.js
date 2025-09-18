@@ -1,12 +1,14 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const { createClient } = require ("@supabase/supabase-js");
-const authRoutes = require("./routes/auth");
+    const authRoutes = require("./routes/auth");
 const settingsRoutes = require("./routes/settings");
 const appointmentsRoutes = require("./routes/appointments");
 const profilesRoutes = require("./routes/profiles");
 const servicesRoutes = require("./routes/services");
 const contactRoutes = require("./routes/contact");
+const aboutRoutes = require("./routes/about");
+const searchRoutes = require("./routes/search");
 
 const cors = require("cors");
 
@@ -33,6 +35,8 @@ app.use("", appointmentsRoutes)
 app.use("/profile", profilesRoutes)
 app.use("/", servicesRoutes)
 app.use("/contact", contactRoutes)
+app.use("/about", aboutRoutes)
+app.use("/search", searchRoutes)
 
 const PORT = 3030
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))

@@ -1,27 +1,41 @@
-require("dotenv").config();
+
 const express = require("express");
 const router = express.Router();
 
 router.post("/all-appointment-settings", async (req, res) => {
-    const {id} = req.body
 
-        const{data,error} = await req.supabase.from("appointment_configs").select("*").eq("doctor_id",id).single();
+    try {
+        const {id} = req.body
 
-    if (error) return res.status(500).json({error: error.message});
+        const {data, error} = await req.supabase.from("appointment_configs").select("*").eq("doctor_id", id).single();
 
-    res.status(200).json({ data: data,error:null });
+        if (error) {
+            return res.status(400).json({error: error.message});
+        }
+
+        return res.status(200).json({data});
+    } catch (err) {
+        console.error("Unexpected error:", err);
+        return res.status(500).json({error: "Internal Server Error"});
+    }
 });
 router.post("/update-appointment-settings", async (req, res) => {
-    const {id,body} = req.body
+    try {
+        const {id, body} = req.body
 
-    const { data, error } = await req.supabase
-        .from("appointment_configs")
-        .update(body)
-        .eq("doctor_id", id)
-        .select();
+        const {data, error} = await req.supabase
+            .from("appointment_configs")
+            .update(body)
+            .eq("doctor_id", id)
+            .select();
 
-    if (error) return res.status(500).json({error: error.message});
+        if (error) return res.status(500).json({error: error.message});
 
-    res.status(200).json({ data: data,error:null });
+        return res.status(200).json({message: "Appointment settings updated successfully"});
+
+    } catch (err) {
+        console.log("Unexpected error: " + err)
+        return res.status(500).json({error: "Internal Server Error"})
+    }
 });
 module.exports = router;
